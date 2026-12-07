@@ -8,7 +8,7 @@
 
 ## 1. Enlaces Productivos y Entregables (Completar tras desplegar en Render)
 
-- **Repositorio Git:** `https://github.com/TU-USUARIO/boreal-libros-ti3041`
+- **Repositorio Git:** `https://github.com/rocderik123-cmyk/boreal-libros-ti3041`
 - **Backend API en Render.com:** `https://boreal-api.onrender.com/api/v1/`
 - **Healthcheck PostgreSQL:** `https://boreal-api.onrender.com/api/v1/health/`
 - **Frontend SaaS (Render Static / Netlify / Vercel):** `https://boreal-web.onrender.com`
