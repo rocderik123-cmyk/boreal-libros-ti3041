@@ -1,0 +1,52 @@
+# Blueprint de Render.com para despliegue automático en 1 clic:
+# 1) Base de datos PostgreSQL gestionada (boreal-postgres)
+# 2) Backend Django + Gunicorn en Docker (boreal-api)
+# 3) Frontend React Static Site HTTPS (boreal-web) -> +5 pts bonificación SaaS
+
+databases:
+  - name: boreal-postgres
+    plan: free
+    databaseName: boreal_libros_db
+    user: boreal_user
+
+services:
+  - type: web
+    name: boreal-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /api/v1/health/
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: boreal-postgres
+          property: connectionString
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "False"
+      - key: DB_SSL_REQUIRE
+        value: "True"
+      - key: ALLOWED_HOSTS
+        value: ".onrender.com,localhost,127.0.0.1"
+      - key: CORS_ALLOW_ALL_ORIGINS
+        value: "True"
+      - key: AUTO_SEED
+        value: "True"
+      - key: WEB_CONCURRENCY
+        value: "2"
+
+  - type: web
+    name: boreal-web
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm install && npm run build
+    staticPublishPath: dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_API_URL
+        value: https://boreal-api.onrender.com/api/v1

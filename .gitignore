@@ -1,0 +1,34 @@
+# Entornos virtuales y compilados de Python
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+
+# Bases de datos y archivos estáticos generados
+db.sqlite3
+db.sqlite3-journal
+staticfiles/
+media/
+
+# Variables de entorno locales (nunca subir secretos)
+.env
+.env.*
+!.env.example
+
+# Dependencias y builds de Frontend React
+node_modules/
+frontend/node_modules/
+dist/
+frontend/dist/
+.vite/
+
+# Archivos de sistema, logs, paquete y guía privada
+.DS_Store
+Thumbs.db
+*.log
+ENTREGA_LIBRERIA_TI3041.zip
+GUIA_FACIL_LIBRERIA_DIGITAL.pdf
