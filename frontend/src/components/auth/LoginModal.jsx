@@ -1,11 +1,11 @@
 /**
  * Modal de Autenticación JWT (Bonificación +10 puntos).
  *
- * Incluye botón de autocompletado demo ("admin / Inacap2026*") y verificación
- * directa del endpoint privado GET /api/v1/auth/me/ con Bearer token.
+ * Solicita usuario y contraseña para obtener tokens JWT en POST /api/v1/auth/login/
+ * y permite verificar el endpoint privado GET /api/v1/auth/me/ con Bearer token.
  */
 import { useState } from 'react';
-import { CheckCircle2, KeyRound, Loader2, ShieldCheck, Sparkles } from 'lucide-react';
+import { CheckCircle2, KeyRound, Loader2, ShieldCheck } from 'lucide-react';
 import { extractApiErrorMessage, tokenStorage } from '../../api/client';
 import { authService } from '../../api/services';
 import Modal from '../common/Modal';
@@ -31,13 +31,6 @@ export default function LoginModal({ isOpen, onClose, user, onLoginSuccess, prom
     } finally {
       setLoading(false);
     }
-  };
-
-  /** Rellena en 1 clic las credenciales creadas automáticamente por seed_demo. */
-  const handleFillDemo = () => {
-    setUsername('admin');
-    setPassword('Inacap2026*');
-    setError('');
   };
 
   /** Prueba en vivo el endpoint protegido GET /api/v1/auth/me/ enviando el token Bearer. */
@@ -117,21 +110,6 @@ export default function LoginModal({ isOpen, onClose, user, onLoginSuccess, prom
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="flex items-center justify-between gap-2 p-3 rounded-xl bg-[#FAF8F5] border border-stone-200">
-              <div className="text-xs text-slate-600">
-                <p className="font-bold text-slate-900">Cuenta Demo Lista</p>
-                <p className="font-mono text-[11px]">admin / Inacap2026*</p>
-              </div>
-              <button
-                type="button"
-                onClick={handleFillDemo}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-50 text-rose-800 border border-rose-200 hover:bg-rose-100 cursor-pointer"
-              >
-                <Sparkles className="w-3.5 h-3.5" />
-                Autocompletar Demo
-              </button>
-            </div>
-
             {error && (
               <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-900">
                 {error}
@@ -145,7 +123,7 @@ export default function LoginModal({ isOpen, onClose, user, onLoginSuccess, prom
                 required
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                placeholder="ej. admin"
+                placeholder="Ingresa tu usuario"
                 className="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-sm focus:outline-none focus:border-rose-800"
               />
             </div>
