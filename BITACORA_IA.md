@@ -114,3 +114,12 @@ erDiagram
 13. **¿Por qué usan `Gunicorn` y `WhiteNoise` en Docker?** `Gunicorn` atiende múltiples peticiones concurrentes en producción y `WhiteNoise` sirve estáticos sin Nginx adicional.
 14. **¿Por qué `seed_demo.py` es idempotente?** Solo llama a `loaddata` si `Autor.objects.count() == 0`, evitando duplicar datos cuando Render reinicia el contenedor.
 15. **¿Para qué sirven `netlify.toml`, `vercel.json` y `_redirects`?** Redirigen `/* -> /index.html` con estado `200` para que las rutas de React SPA no arrojen 404 al recargar.
+
+---
+
+## 5. Reflexiones de Aprendizaje y Lecciones Obtenidas
+
+1. **Auditar a la IA en lugar de copiar y pegar:** La IA acelera la estructura inicial, pero introduce supuestos peligrosos si no se revisan (como respaldos silenciosos a SQLite, archivos `.sh` con saltos de línea CRLF de Windows o errores 500 HTML cuando falla `PROTECT`). Probar cada flujo con casos reales y tests automatizados permitió detectar y corregir esas fallas antes de llegar a producción.
+2. **Arquitectura desacoplada real:** Separar React (SPA) de Django REST + PostgreSQL obligó a comprender en la práctica cómo viajan los datos en JSON, cómo se configura CORS entre dominios distintos, por qué las variables de entorno (`SECRET_KEY`, `DATABASE_URL`, `VITE_API_URL`) protegen los secretos fuera de Git y por qué el servidor siempre debe recalcular reglas críticas (como precios, totales y stock).
+3. **Contenerización y despliegue productivo:** Pasar de `runserver` a un `Dockerfile` con `Gunicorn`, `WhiteNoise`, usuario sin privilegios (`appuser`) y `entrypoint.sh` idempotente demostró cómo garantizar que la aplicación se comporte igual en el computador local y en Render.com.
+4. **Seguridad práctica con JWT:** Implementar `SimpleJWT` con lectura abierta para explorar la tienda y escritura protegida con `Authorization: Bearer <token>` (además de renovación automática ante `401`) consolidó el flujo completo de autenticación stateless entre cliente y servidor.
