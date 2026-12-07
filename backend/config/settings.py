@@ -196,7 +196,7 @@ REST_FRAMEWORK = {
     'EXCEPTION_HANDLER': 'libreria.exceptions.custom_exception_handler',
 }
 
-# Configuración SimpleJWT (+10 pts bonificación)
+# Configuración SimpleJWT
 SIMPLE_JWT = {
     'ACCESS_TOKEN_LIFETIME': timedelta(hours=4),
     'REFRESH_TOKEN_LIFETIME': timedelta(days=7),

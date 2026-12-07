@@ -1,5 +1,5 @@
 /**
- * Modal de Autenticación JWT (Bonificación +10 puntos).
+ * Modal de Autenticación JWT.
  *
  * Solicita usuario y contraseña para obtener tokens JWT en POST /api/v1/auth/login/
  * y permite verificar el endpoint privado GET /api/v1/auth/me/ con Bearer token.

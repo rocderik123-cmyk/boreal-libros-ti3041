@@ -69,7 +69,7 @@ cd backend
 
 ---
 
-## 4. Despliegue en Render.com (+5 pts SaaS) y Empaquetado Limpio
+## 4. Despliegue en Render.com (Frontend SaaS) y Empaquetado Limpio
 
 1. Sube esta carpeta a un repositorio nuevo de GitHub.
 2. En [https://dashboard.render.com](https://dashboard.render.com) → **New +** → **Blueprint** → selecciona tu repositorio. Render creará `boreal-postgres`, `boreal-api` (Docker) y `boreal-web` (Static Site) automáticamente desde `render.yaml`.

@@ -1,7 +1,7 @@
 # Blueprint de Render.com para despliegue automático en 1 clic:
 # 1) Base de datos PostgreSQL gestionada (boreal-postgres)
 # 2) Backend Django + Gunicorn en Docker (boreal-api)
-# 3) Frontend React Static Site HTTPS (boreal-web) -> +5 pts bonificación SaaS
+# 3) Frontend React Static Site HTTPS (boreal-web)
 
 databases:
   - name: boreal-postgres
