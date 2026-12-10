@@ -38,15 +38,11 @@ services:
         value: "2"
 
   - type: web
-    name: boreal-web
-    runtime: static
+    name: boreal-frontend
+    runtime: docker
+    plan: free
     rootDir: frontend
-    buildCommand: npm install && npm run build
-    staticPublishPath: dist
-    routes:
-      - type: rewrite
-        source: /*
-        destination: /index.html
+    dockerfilePath: ./Dockerfile
     envVars:
       - key: VITE_API_URL
-        value: https://boreal-api-z5e2.onrender.com/api/v1
+        value: https://boreal-api-z5e2.onrender.com
