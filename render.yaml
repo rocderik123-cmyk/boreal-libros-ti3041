@@ -3,12 +3,6 @@
 # 2) Backend Django + Gunicorn en Docker (boreal-api)
 # 3) Frontend React Static Site HTTPS (boreal-web)
 
-databases:
-  - name: boreal-postgres
-    plan: free
-    databaseName: boreal_libros_db
-    user: boreal_user
-
 services:
   - type: web
     name: boreal-api
@@ -19,15 +13,13 @@ services:
     healthCheckPath: /api/v1/health/
     envVars:
       - key: DATABASE_URL
-        fromDatabase:
-          name: boreal-postgres
-          property: connectionString
+        value: "postgres://boreal_user:boreal_pass@127.0.0.1:5432/boreal_libros_db"
       - key: SECRET_KEY
         generateValue: true
       - key: DEBUG
         value: "False"
       - key: DB_SSL_REQUIRE
-        value: "True"
+        value: "False"
       - key: ALLOWED_HOSTS
         value: ".onrender.com,localhost,127.0.0.1"
       - key: CORS_ALLOW_ALL_ORIGINS
@@ -35,14 +27,14 @@ services:
       - key: AUTO_SEED
         value: "True"
       - key: WEB_CONCURRENCY
-        value: "2"
+        value: "1"
 
   - type: web
     name: boreal-frontend
     runtime: docker
     plan: free
-    rootDir: frontend
-    dockerfilePath: ./Dockerfile
+    dockerfilePath: ./frontend/Dockerfile
+    dockerContext: ./frontend
     envVars:
       - key: VITE_API_URL
-        value: https://boreal-api-z5e2.onrender.com
+        value: https://boreal-api-z5e2.onrender.com/api/v1

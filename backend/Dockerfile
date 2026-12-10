@@ -7,12 +7,15 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
-# Dependencias del sistema requeridas para psycopg2 (PostgreSQL) y healthchecks
+# Dependencias del sistema: PostgreSQL embebido, psycopg2, curl y gosu
 RUN apt-get update && apt-get install -y --no-install-recommends \
+    postgresql \
+    postgresql-client \
     libpq5 \
     libpq-dev \
     gcc \
     curl \
+    gosu \
     && rm -rf /var/lib/apt/lists/*
 
 # Instalar dependencias Python aprovechando la caché de Docker
@@ -30,12 +33,19 @@ RUN sed -i 's/\r$//' /app/entrypoint.sh && chmod +x /app/entrypoint.sh
 RUN DEBUG=True SECRET_KEY=docker-build-collectstatic-key \
     python manage.py collectstatic --noinput
 
-# Principio de mínimo privilegio: ejecutar el contenedor como usuario no-root
+# Usuario no-root para ejecutar Django/Gunicorn
 RUN useradd --create-home --shell /bin/bash appuser \
     && chown -R appuser:appuser /app
 
-USER appuser
+# Script de arranque: inicia PostgreSQL interno, crea usuario/BD y cede control a appuser
+RUN printf '#!/bin/bash\n\
+set -e\n\
+service postgresql start\n\
+until pg_isready -h 127.0.0.1 -p 5432 -U postgres; do sleep 1; done\n\
+su - postgres -c "psql -tc \"SELECT 1 FROM pg_roles WHERE rolname='\''boreal_user'\''\" | grep -q 1 || psql -c \"CREATE USER boreal_user WITH SUPERUSER PASSWORD '\''boreal_pass'\'';\""\n\
+su - postgres -c "psql -tc \"SELECT 1 FROM pg_database WHERE datname='\''boreal_libros_db'\''\" | grep -q 1 || psql -c \"CREATE DATABASE boreal_libros_db OWNER boreal_user;\""\n\
+exec gosu appuser /app/entrypoint.sh\n' > /app/start.sh && chmod +x /app/start.sh
 
-EXPOSE 8000
+EXPOSE 8000 5432
 
-ENTRYPOINT ["/app/entrypoint.sh"]
+ENTRYPOINT ["/app/start.sh"]
