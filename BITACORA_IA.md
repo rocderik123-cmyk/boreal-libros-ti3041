@@ -3,7 +3,7 @@
 **Asignatura:** Programación Back End (TI3041) — INACAP  
 **Docente:** Helton Smith Bustos Sáez  
 **Proyecto:** Boreal Libros — Librería Digital Full-Stack Desacoplada  
-**Herramienta IA:** Antigravity (Orquestador Plan-Execute con Gemini 4 Carbon)
+**Herramienta IA:** Antigravity 
 
 ---
 
@@ -95,29 +95,8 @@ erDiagram
 - **Problema:** Insertar PKs fijas en PostgreSQL vía `loaddata` no actualiza el secuenciador `SERIAL` para el siguiente `POST`. Además, un token JWT expirado en vivo podía cortar la demo.
 - **Después:** `seed_demo.py` ejecuta `connection.ops.sequence_reset_sql(...)` tras `loaddata`, y `frontend/src/api/client.js` intercepta errores `401` para renovar el token usando `/auth/refresh/`.
 
----
 
-## 4. Banco de 15 Preguntas Técnicas para Defensa Oral
-
-1. **¿Por qué `Autor -> Libro` usa `PROTECT`?** Para impedir que se borre accidentalmente un autor que todavía tiene libros activos en inventario.
-2. **¿Dónde se prohíbe SQLite en producción?** En `build_database_config()` dentro de `backend/config/settings.py`: si `DEBUG=False`, exige `DATABASE_URL` con PostgreSQL o MySQL.
-3. **¿Cómo evitan consultas N+1 en `/api/v1/libros/`?** Con `.select_related('autor')` (SQL JOIN para 1:N) y `.prefetch_related('generos')` (consulta agrupada para N:M).
-4. **¿Por qué sobrescribieron `destroy()` en `JsonDeleteMixin`?** Para devolver `200 OK` con un cuerpo JSON confirmando `deleted_id`, en lugar de `204 No Content` vacío.
-5. **¿Qué hace `custom_exception_handler`?** Estandariza errores `400`, `401`, `404` y `500` en JSON y convierte `ProtectedError` en `400 Bad Request`.
-6. **¿Qué valida `PedidoSerializer` al crear una compra?** Exige al menos 1 libro, rechaza libros con `stock = 0` (`400`) y calcula `total_clp` desde BD.
-7. **¿Cómo manejan el campo `ManyToManyField` (`generos`) al leer vs. escribir?** Al escribir recibe un arreglo de IDs (`[1, 3]`) y al leer expone `generos_detalle` con nombre y color hexadecimal.
-8. **¿Cómo funciona JWT en la app?** `SimpleJWT` entrega `access` y `refresh` en `/auth/login/`; los `GET` son públicos (`IsAuthenticatedOrReadOnly`) y toda escritura requiere `Authorization: Bearer <token>`.
-9. **¿Qué hacen los interceptores de Axios en `client.js`?** Adjuntan el token Bearer en cada request y, si vence (`401`), lo renuevan con `/auth/refresh/`.
-10. **¿Para qué usan `useState` y `useEffect` en `StorefrontView.jsx`?** `useState` guarda libros, filtros y modales; `useEffect` llama a la API al montar o cambiar filtros (con debounce).
-11. **¿Dónde usan `PUT` vs. `PATCH`?** `PUT` al guardar formularios completos en modales; `PATCH` en ajustes rápidos como stock `+`/`-` o cambio de estado de un pedido.
-12. **¿Por qué necesitan `django-cors-headers`?** Para permitir que el Frontend en otro dominio (Render Static / Netlify / localhost:5173) consuma la API sin bloqueo CORS del navegador.
-13. **¿Por qué usan `Gunicorn` y `WhiteNoise` en Docker?** `Gunicorn` atiende múltiples peticiones concurrentes en producción y `WhiteNoise` sirve estáticos sin Nginx adicional.
-14. **¿Por qué `seed_demo.py` es idempotente?** Solo llama a `loaddata` si `Autor.objects.count() == 0`, evitando duplicar datos cuando Render reinicia el contenedor.
-15. **¿Para qué sirven `netlify.toml`, `vercel.json` y `_redirects`?** Redirigen `/* -> /index.html` con estado `200` para que las rutas de React SPA no arrojen 404 al recargar.
-
----
-
-## 5. Reflexiones de Aprendizaje y Lecciones Obtenidas
+## 4. Reflexiones de Aprendizaje y Lecciones Obtenidas
 
 1. **Auditar a la IA en lugar de copiar y pegar:** La IA acelera la estructura inicial, pero introduce supuestos peligrosos si no se revisan (como respaldos silenciosos a SQLite, archivos `.sh` con saltos de línea CRLF de Windows o errores 500 HTML cuando falla `PROTECT`). Probar cada flujo con casos reales y tests automatizados permitió detectar y corregir esas fallas antes de llegar a producción.
 2. **Arquitectura desacoplada real:** Separar React (SPA) de Django REST + PostgreSQL obligó a comprender en la práctica cómo viajan los datos en JSON, cómo se configura CORS entre dominios distintos, por qué las variables de entorno (`SECRET_KEY`, `DATABASE_URL`, `VITE_API_URL`) protegen los secretos fuera de Git y por qué el servidor siempre debe recalcular reglas críticas (como precios, totales y stock).
